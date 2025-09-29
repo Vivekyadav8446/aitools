@@ -1,0 +1,196 @@
+﻿@model IEnumerable<aitools.Models.Doctor>
+
+@{
+    ViewData["Title"] = "Manage Doctors";
+}
+
+<div class="container mt-4">
+    <h1 class="text-center mb-4"><i class="fas fa-user-md"></i> Manage Doctors</h1>
+
+    <!-- Add New Doctor Card -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-plus-circle"></i> Add New Doctor
+            </h5>
+        </div>
+        <div class="card-body">
+            <form method="post" asp-action="CreateDoctor">
+                <div class="row">
+                    <div class="col-md-3">
+                        <label class="form-label">Doctor Name *</label>
+                        <input type="text" name="doctorName" class="form-control" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Specialization *</label>
+                        <input type="text" name="specialization" class="form-control" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Available From *</label>
+                        <input type="time" name="availableFrom" value="09:00" class="form-control" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Available To *</label>
+                        <input type="time" name="availableTo" value="17:00" class="form-control" required>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label">Max Appointments *</label>
+                        <input type="number" name="maxAppointments" value="10" class="form-control" min="1" required>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label">Available</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="isAvailableToday" checked>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success mt-3">
+                    <i class="fas fa-plus"></i> Add Doctor
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> <strong>Note:</strong> Today's appointments are automatically updated.
+        Use "Reset Daily Count" to manually reset if needed.
+    </div>
+
+    <div class="row">
+        @foreach (var doctor in Model)
+        {
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header @(doctor.IsAvailableToday ? "bg-success" : "bg-danger") text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-user-md"></i> @doctor.DoctorName
+                            <span class="badge bg-light text-dark float-end">ID: @doctor.DoctorId</span>
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Toggle Availability Form -->
+                        <form method="post" asp-action="ToggleAvailability" class="mb-3">
+                            <input type="hidden" name="id" value="@doctor.DoctorId" />
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span>
+                                    <strong>Availability:</strong>
+                                    <span class="badge @(doctor.IsAvailableToday ? "bg-success" : "bg-danger")">
+                                        @(doctor.IsAvailableToday ? "Available" : "Not Available")
+                                    </span>
+                                </span>
+                                <button type="submit" class="btn @(doctor.IsAvailableToday ? "btn-warning" : "btn-success") btn-sm">
+                                    @(doctor.IsAvailableToday ? "Mark Unavailable" : "Mark Available")
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Update Doctor Form -->
+                        <form method="post" asp-action="UpdateDoctor" class="mb-3">
+                            <input type="hidden" name="id" value="@doctor.DoctorId" />
+
+                            <div class="row mb-2">
+                                <div class="col-md-6">
+                                    <label class="form-label">Doctor Name</label>
+                                    <input type="text" name="doctorName" value="@doctor.DoctorName" class="form-control" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Specialization</label>
+                                    <input type="text" name="specialization" value="@doctor.Specialization" class="form-control" required>
+                                </div>
+                            </div>
+
+                            <div class="row mb-2">
+                                <div class="col-md-4">
+                                    <label class="form-label">Available From</label>
+                                    <input type="time" name="availableFrom" value="@doctor.AvailableFrom.ToString("hh\\:mm")" class="form-control" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Available To</label>
+                                    <input type="time" name="availableTo" value="@doctor.AvailableTo.ToString("hh\\:mm")" class="form-control" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Max Appointments</label>
+                                    <input type="number" name="maxAppointments" value="@doctor.MaxAppointments" class="form-control" min="1" required>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-save"></i> Update Details
+                            </button>
+                        </form>
+
+                        <!-- Status and Appointments Info -->
+                        <div class="mb-3 p-3 bg-light rounded">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Status:</strong><br>
+                                    <span class="badge @(doctor.Status == "Available" ? "bg-success" :
+                                                                                                 doctor.Status == "Fully Booked" ? "bg-warning" : "bg-danger")">
+                                    @doctor.Status
+                                </span>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Appointments Today:</strong><br>
+                                <span>@doctor.TodaysAppointments / @doctor.MaxAppointments</span>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <strong>Slots Available:</strong>
+                            <div class="progress mt-1">
+                                @{
+                                        var percentage = (double)doctor.TodaysAppointments / doctor.MaxAppointments * 100;
+                                        var progressClass = percentage < 70 ? "bg-success" : percentage < 90 ? "bg-warning" : "bg-danger";
+                                    }
+                                    <div class="progress-bar @progressClass" role="progressbar"
+                                         style="width: @percentage%"
+                                         aria-valuenow="@percentage" aria-valuemin="0" aria-valuemax="100">
+                                        @doctor.SlotsAvailable slots left
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <form method="post" asp-action="ResetDailyAppointments">
+                                    <input type="hidden" name="id" value="@doctor.DoctorId" />
+                                    <button type="submit" class="btn btn-warning w-100">
+                                        <i class="fas fa-sync"></i> Reset Count
+                                    </button>
+                                </form>
+                            </div>
+                            <div class="col-md-6">
+                                <form method="post" asp-action="DeleteDoctor"
+                                      onsubmit="return confirm('Are you sure you want to delete Dr. @doctor.DoctorName? This action cannot be undone.');">
+                                    <input type="hidden" name="id" value="@doctor.DoctorId" />
+                                    <button type="submit" class="btn btn-danger w-100">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer text-muted">
+                        <small><i class="fas fa-clock"></i> Last updated: @doctor.LastUpdated.ToString("g")</small>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="text-center mt-4">
+        <a asp-action="Dashboard" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-update the page every 30 seconds to show real-time status
+        setInterval(function() {
+            window.location.reload();
+        }, 30000);
+    </script>
+}

@@ -1,0 +1,57 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container mt-4">
+    <h1 class="text-center mb-4">Admin Dashboard</h1>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card text-center">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Doctors Management</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Manage doctor availability and timings</p>
+                    <a asp-action="ManageDoctors" class="btn btn-primary">Manage Doctors</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card text-center">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Appointments</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">View all patient appointments</p>
+                    <a asp-action="Appointments" class="btn btn-success">View Appointments</a>
+                </div>
+            </div>
+        </div>
+      
+
+        <div class="col-md-4 mb-4">
+            <div class="card text-center">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">System</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">System settings and maintenance</p>
+                    <a asp-action="Logout" class="btn btn-info">Logout</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card text-center">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Email Logs</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">View email sending status and history</p>
+                    <a asp-controller="EmailLog" asp-action="Index" class="btn btn-info">View Email Logs</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

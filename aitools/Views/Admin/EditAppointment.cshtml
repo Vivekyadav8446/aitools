@@ -1,0 +1,242 @@
+﻿@model aitools.Models.Patient
+
+@{
+    ViewData["Title"] = "Edit Appointment - Medical Details";
+    var doctors = ViewBag.Doctors as List<string> ?? new List<string>();
+}
+
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header bg-warning text-white">
+            <h4 class="mb-0">
+                <i class="fas fa-edit"></i> Edit Medical Details - ID: @Model.PatientId
+            </h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="EditAppointment" method="post">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="PatientId" />
+                <input type="hidden" asp-for="PatientName" />
+                <input type="hidden" asp-for="PatientAge" />
+                <input type="hidden" asp-for="MobileNumber" />
+                <input type="hidden" asp-for="Email" />
+                <input type="hidden" asp-for="DoctorName" />
+                <input type="hidden" asp-for="AppointmentDate" />
+                <input type="hidden" asp-for="AppointmentTime" />
+                <input type="hidden" asp-for="CreatedAt" />
+
+                <!-- Basic Information (readonly display) -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="text-primary border-bottom pb-2">
+                            <i class="fas fa-user"></i> Patient Information
+                        </h5>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="form-label">Patient Name</label>
+                            <input class="form-control" value="@Model.PatientName" readonly />
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="form-label">Age</label>
+                            <input class="form-control" value="@Model.PatientAge years" readonly />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="form-label">Mobile</label>
+                            <input class="form-control" value="@Model.MobileNumber" readonly />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="form-label">Doctor</label>
+                            <input class="form-control" value="@Model.DoctorName" readonly />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medical Measurements Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="text-primary border-bottom pb-2">
+                            <i class="fas fa-heartbeat"></i> Medical Measurements
+                        </h5>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="BloodPressure" class="form-label">Blood Pressure</label>
+                            <input asp-for="BloodPressure" class="form-control"
+                                   placeholder="e.g., 120/80" />
+                            <span asp-validation-for="BloodPressure" class="text-danger"></span>
+                            <small class="form-text text-muted">Format: Systolic/Diastolic</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="Temperature" class="form-label">Temperature (°C)</label>
+                            <input asp-for="Temperature" type="number" step="0.1" class="form-control"
+                                   placeholder="e.g., 36.6" min="35" max="42" />
+                            <span asp-validation-for="Temperature" class="text-danger"></span>
+                            <small class="form-text text-muted">Normal: 36.1°C - 37.2°C</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="BloodSugar" class="form-label">Blood Sugar (mg/dL)</label>
+                            <input asp-for="BloodSugar" type="number" step="0.1" class="form-control"
+                                   placeholder="e.g., 100" min="50" max="500" />
+                            <span asp-validation-for="BloodSugar" class="text-danger"></span>
+                            <small class="form-text text-muted">Fasting: 70-100 mg/dL</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="Weight" class="form-label">Weight (kg)</label>
+                            <input asp-for="Weight" type="number" step="0.1" class="form-control"
+                                   placeholder="e.g., 65.5" min="20" max="200" />
+                            <span asp-validation-for="Weight" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medical Notes Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="text-primary border-bottom pb-2">
+                            <i class="fas fa-stethoscope"></i> Medical Notes & Observations
+                        </h5>
+                        <div class="form-group">
+                            <label asp-for="MedicalNotes" class="form-label">Clinical Notes</label>
+                            <textarea asp-for="MedicalNotes" class="form-control" rows="4"
+                                      placeholder="Enter clinical observations, diagnosis, treatment plan, medications prescribed, etc."></textarea>
+                            <span asp-validation-for="MedicalNotes" class="text-danger"></span>
+                            <small class="form-text text-muted">Detailed medical observations and recommendations</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Appointment Status -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="Status" class="form-label">Appointment Status *</label>
+                            <select asp-for="Status" class="form-select" required>
+                                <option value="Scheduled">Scheduled</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Cancelled">Cancelled</option>
+                                <option value="No Show">No Show</option>
+                                <option value="Follow-up Required">Follow-up Required</option>
+                            </select>
+                            <span asp-validation-for="Status" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group mt-4">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> Save Medical Details
+                    </button>
+                    <a asp-action="DownloadAppointmentPdf" asp-route-id="@Model.PatientId" class="btn btn-primary">
+                        <i class="fas fa-download"></i> Download Medical Report
+                    </a>
+                    <a asp-action="AppointmentDetails" asp-route-id="@Model.PatientId" class="btn btn-info">
+                        <i class="fas fa-eye"></i> View Details
+                    </a>
+                    <a asp-action="Appointments" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Back to List
+                    </a>
+                </div>
+            </form>
+        </div>
+        <div class="card-footer text-muted">
+            <small>
+                <i class="fas fa-info-circle"></i> Last updated:
+                @Model.LastUpdateTime.ToString("MMMM dd, yyyy hh:mm tt")
+                by @(string.IsNullOrEmpty(Model.LastUpdatedBy) ? "System" : Model.LastUpdatedBy)
+            </small>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add visual indicators for medical values
+            const addRangeIndicator = (inputId, normalMin, normalMax) => {
+                const input = document.getElementById(inputId);
+                if (input) {
+                    input.addEventListener('input', function() {
+                        const value = parseFloat(this.value);
+                        if (!isNaN(value)) {
+                            this.classList.remove('normal-range', 'low-range', 'high-range');
+                            if (value < normalMin) {
+                                this.classList.add('low-range');
+                            } else if (value > normalMax) {
+                                this.classList.add('high-range');
+                            } else {
+                                this.classList.add('normal-range');
+                            }
+                        }
+                    });
+                }
+            };
+
+            addRangeIndicator('Temperature', 36.1, 37.2);
+            addRangeIndicator('BloodSugar', 70, 100);
+
+            // Initialize current values
+            ['Temperature', 'BloodSugar', 'Weight'].forEach(field => {
+                const input = document.getElementById(field);
+                if (input && input.value) {
+                    const value = parseFloat(input.value);
+                    if (!isNaN(value)) {
+                        input.classList.remove('normal-range', 'low-range', 'high-range');
+                        if (field === 'Temperature') {
+                            if (value < 36.1) input.classList.add('low-range');
+                            else if (value > 37.2) input.classList.add('high-range');
+                            else input.classList.add('normal-range');
+                        } else if (field === 'BloodSugar') {
+                            if (value < 70) input.classList.add('low-range');
+                            else if (value > 100) input.classList.add('high-range');
+                            else input.classList.add('normal-range');
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+
+    <style>
+        .normal-range {
+            border: 2px solid #28a745 !important;
+            background-color: #f8fff9;
+        }
+
+        .low-range {
+            border: 2px solid #17a2b8 !important;
+            background-color: #f0fcff;
+        }
+
+        .high-range {
+            border: 2px solid #dc3545 !important;
+            background-color: #fff5f5;
+        }
+
+        .form-text {
+            font-size: 0.8rem;
+        }
+    </style>
+}

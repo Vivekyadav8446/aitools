@@ -1,0 +1,41 @@
+﻿@model IEnumerable<aitools.Models.Patient>
+
+@{
+    ViewData["Title"] = "Patients List";
+}
+
+<h1>Appointments List</h1>
+
+<table class="table table-striped table-bordered">
+    <thead class="thead-dark">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Mobile</th>
+            <th>Email</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@Html.DisplayFor(modelItem => item.PatientId)</td>
+                <td>@Html.DisplayFor(modelItem => item.PatientName)</td>
+                <td>@Html.DisplayFor(modelItem => item.PatientAge)</td>
+                <td>@Html.DisplayFor(modelItem => item.MobileNumber)</td>
+                <td>@Html.DisplayFor(modelItem => item.Email)</td>
+                <td>@item.AppointmentDate.ToString("MMM dd, yyyy")</td>
+                <td>@item.AppointmentTime.ToString(@"hh\:mm")</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.PatientId" class="btn btn-warning btn-sm">Edit</a>
+                    <a asp-action="Details" asp-route-id="@item.PatientId" class="btn btn-info btn-sm">Details</a>
+                    <a asp-action="Delete" asp-route-id="@item.PatientId" class="btn btn-danger btn-sm">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

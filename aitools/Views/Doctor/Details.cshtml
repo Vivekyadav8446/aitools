@@ -1,0 +1,123 @@
+﻿@model aitools.Models.Doctor
+
+@{
+    ViewData["Title"] = "Doctor Details";
+
+    // Status logic variables
+    var isAvailable = Model.IsAvailableToday && Model.TodaysAppointments < Model.MaxAppointments;
+    var isFullyBooked = Model.IsAvailableToday && Model.TodaysAppointments >= Model.MaxAppointments;
+    var isNotAvailable = !Model.IsAvailableToday;
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header @(isAvailable ? "bg-success" : isFullyBooked ? "bg-warning" : "bg-danger") text-white">
+                    <h2 class="card-title mb-0">
+                        <i class="fas fa-user-md"></i> @Model.DoctorName
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4 class="text-primary">
+                                <i class="fas fa-stethoscope"></i> @Model.Specialization
+                            </h4>
+
+                            <div class="doctor-details mt-4">
+                                <p>
+                                    <i class="fas fa-clock"></i> <strong>Working Hours:</strong>
+                                    @Model.AvailableFrom.ToString("hh\\:mm") - @Model.AvailableTo.ToString("hh\\:mm")
+                                </p>
+                                <p>
+                                    <i class="fas fa-calendar"></i> <strong>Availability:</strong>
+                                    <span class="badge @(Model.IsAvailableToday ? "bg-success" : "bg-danger")">
+                                        @(Model.IsAvailableToday ? "Available Today" : "Not Available Today")
+                                    </span>
+                                </p>
+                                <p>
+                                    <i class="fas fa-users"></i> <strong>Appointments Today:</strong>
+                                    @Model.TodaysAppointments / @Model.MaxAppointments
+                                </p>
+                                <p>
+                                    <i class="fas fa-ticket-alt"></i> <strong>Slots Available:</strong>
+                                    <span class="badge @(Model.SlotsAvailable > 0 ? "bg-success" : "bg-danger")">
+                                        @Model.SlotsAvailable
+                                    </span>
+                                </p>
+                                <p>
+                                    <i class="fas fa-info-circle"></i> <strong>Status:</strong>
+                                    <span class="badge @(isAvailable ? "bg-success" : isFullyBooked ? "bg-warning" : "bg-danger")">
+                                        @(isAvailable ? "Available" : isFullyBooked ? "Fully Booked" : "Not Available")
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="availability-status text-center">
+                                <div class="status-icon mb-3">
+                                    @if (isAvailable)
+                                    {
+                                        <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
+                                    }
+                                    else if (isFullyBooked)
+                                    {
+                                        <i class="fas fa-exclamation-circle text-warning" style="font-size: 4rem;"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="fas fa-times-circle text-danger" style="font-size: 4rem;"></i>
+                                    }
+                                </div>
+
+                                <h4 class="@(isAvailable ? "text-success" : isFullyBooked ? "text-warning" : "text-danger")">
+                                    @(isAvailable ? "AVAILABLE" : isFullyBooked ? "FULLY BOOKED" : "NOT AVAILABLE")
+                                </h4>
+
+                                @if (isAvailable)
+                                {
+                                    <p class="text-success">
+                                        <i class="fas fa-ticket-alt"></i> @(Model.MaxAppointments - Model.TodaysAppointments) slots available!
+                                    </p>
+                                    <a asp-controller="Chat" asp-action="Index" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-calendar-plus"></i> Book Now
+                                    </a>
+                                }
+                                else if (isFullyBooked)
+                                {
+                                    <p class="text-warning">
+                                        <i class="fas fa-calendar-times"></i> All @Model.MaxAppointments slots booked for today
+                                    </p>
+                                    <button class="btn btn-warning btn-lg" disabled>
+                                        <i class="fas fa-calendar-times"></i> Fully Booked
+                                    </button>
+                                }
+                                else
+                                {
+                                    <p class="text-muted">Doctor not available today</p>
+                                    <button class="btn btn-danger btn-lg" disabled>
+                                        <i class="fas fa-ban"></i> Not Available
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Doctors
+                    </a>
+
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <a asp-controller="Admin" asp-action="ManageDoctors" class="btn btn-outline-primary float-end">
+                            <i class="fas fa-cog"></i> Manage Doctors
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

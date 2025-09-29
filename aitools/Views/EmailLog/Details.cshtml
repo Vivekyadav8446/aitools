@@ -1,0 +1,132 @@
+﻿@model aitools.Models.EmailLog
+
+@{
+    ViewData["Title"] = "Email Log Details";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-envelope"></i> Email Log Details</h1>
+        <div>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Basic Information</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Log ID:</dt>
+                        <dd class="col-sm-8">@Model.EmailLogId</dd>
+
+                        <dt class="col-sm-4">Patient ID:</dt>
+                        <dd class="col-sm-8">@Model.PatientId</dd>
+
+                        <dt class="col-sm-4">Patient Name:</dt>
+                        <dd class="col-sm-8">@(Model.Patient?.PatientName ?? "N/A")</dd>
+
+                        <dt class="col-sm-4">Recipient Email:</dt>
+                        <dd class="col-sm-8">@Model.ToEmail</dd>
+
+                        <dt class="col-sm-4">Subject:</dt>
+                        <dd class="col-sm-8">@Model.Subject</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-line"></i> Status Information</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Status:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge @(Model.Status == "Sent" ? "bg-success" :
+                                                                                Model.Status == "Failed" ? "bg-danger" : "bg-warning")">
+                                @Model.Status
+                            </span>
+                        </dd>
+
+                        <dt class="col-sm-4">Attempt Count:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge @(Model.AttemptCount > 2 ? "bg-danger" : "bg-info")">
+                                @Model.AttemptCount
+                            </span>
+                        </dd>
+
+                        <dt class="col-sm-4">Created At:</dt>
+                        <dd class="col-sm-8">@Model.CreatedAt.ToString("g")</dd>
+
+                       
+
+                        <dt class="col-sm-4">Sent At:</dt>
+                        <dd class="col-sm-8">@(Model.SentAt?.ToString("g") ?? "N/A")</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="card mt-4">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Error Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-danger">
+                    <strong>Error Message:</strong><br>
+                    @Model.ErrorMessage
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.Body))
+    {
+        <div class="card mt-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-code"></i> Email Content Preview</h5>
+            </div>
+            <div class="card-body">
+                <div class="border rounded p-3 bg-light">
+                    @Html.Raw(Model.Body)
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="card mt-4">
+        <div class="card-header bg-warning text-white">
+            <h5 class="mb-0"><i class="fas fa-cogs"></i> Actions</h5>
+        </div>
+        <div class="card-body">
+            <div class="btn-group" role="group">
+                @if (Model.Status == "Failed" && Model.AttemptCount < 3)
+                {
+                    <form method="post" asp-action="RetrySingleEmail">
+                        <input type="hidden" name="id" value="@Model.EmailLogId" />
+                        <button type="submit" class="btn btn-warning me-2">
+                            <i class="fas fa-sync"></i> Retry This Email
+                        </button>
+                    </form>
+                }
+                <a href="mailto:@Model.ToEmail" class="btn btn-primary me-2">
+                    <i class="fas fa-envelope"></i> Send New Email
+                </a>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-list"></i> Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,43 @@
+﻿@model aitools.Models.Patient
+
+@{
+    ViewData["Title"] = "Appointment Details";
+}
+
+<h1>Appointment Details</h1>
+
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">Appointment ID:</dt>
+        <dd class="col-sm-9">@Model.PatientId</dd>
+
+        <dt class="col-sm-3">Patient Name:</dt>
+        <dd class="col-sm-9">@Model.PatientName</dd>
+
+        <dt class="col-sm-3">Age:</dt>
+        <dd class="col-sm-9">@Model.PatientAge</dd>
+
+        <dt class="col-sm-3">Mobile Number:</dt>
+        <dd class="col-sm-9">@Model.MobileNumber</dd>
+
+        <dt class="col-sm-3">Email:</dt>
+        <dd class="col-sm-9">@Model.Email</dd>
+
+        <dt class="col-sm-3">Appointment Date:</dt>
+        <dd class="col-sm-9">@Model.AppointmentDate.ToString("MMMM dd, yyyy")</dd>
+
+        <dt class="col-sm-3">Appointment Time:</dt>
+        <dd class="col-sm-9">
+            @{
+                // Fix for TimeSpan display
+                var time = DateTime.Today.Add(Model.AppointmentTime);
+                @time.ToString("hh:mm tt")
+            }
+        </dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.PatientId" class="btn btn-warning">Edit</a>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</div>

@@ -1,0 +1,132 @@
+﻿@model aitools.Models.Patient
+
+@{
+    ViewData["Title"] = "Appointment Details";
+}
+
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            <h4 class="mb-0">
+                <i class="fas fa-eye"></i> Appointment Details - ID: @Model.PatientId
+            </h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="text-primary"><i class="fas fa-user"></i> Patient Information</h5>
+                    <dl class="row">
+                        <dt class="col-sm-4">Appointment ID:</dt>
+                        <dd class="col-sm-8">@Model.PatientId</dd>
+
+                        <dt class="col-sm-4">Patient Name:</dt>
+                        <dd class="col-sm-8">@Model.PatientName</dd>
+
+                        <dt class="col-sm-4">Age:</dt>
+                        <dd class="col-sm-8">@Model.PatientAge years</dd>
+
+                        <dt class="col-sm-4">Mobile Number:</dt>
+                        <dd class="col-sm-8">@Model.MobileNumber</dd>
+
+                        <dt class="col-sm-4">Email:</dt>
+                        <dd class="col-sm-8">@Model.Email</dd>
+                    </dl>
+                </div>
+
+                <div class="col-md-6">
+                    <h5 class="text-primary"><i class="fas fa-calendar"></i> Appointment Information</h5>
+                    <dl class="row">
+                        <dt class="col-sm-4">Doctor:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-primary">@Model.DoctorName</span>
+                        </dd>
+
+                        <dt class="col-sm-4">Appointment Date:</dt>
+                        <dd class="col-sm-8">@Model.AppointmentDate.ToString("MMMM dd, yyyy")</dd>
+
+                        <dt class="col-sm-4">Appointment Time:</dt>
+                        <dd class="col-sm-8">@Model.AppointmentTime.ToString("hh\\:mm") hrs</dd>
+
+                        <dt class="col-sm-4">Created On:</dt>
+                        <dd class="col-sm-8">@Model.CreatedAt.ToString("MMMM dd, yyyy hh:mm tt")</dd>
+
+                        <dt class="col-sm-4">Status:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge @(Model.Status == "Confirmed" ? "bg-success" : "bg-warning")">
+                                @Model.Status
+                            </span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- Medical Measurements Section -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <h5 class="text-primary border-bottom pb-2">
+                        <i class="fas fa-heartbeat"></i> Medical Measurements
+                    </h5>
+                </div>
+                <div class="col-md-3">
+                    <strong>Blood Pressure:</strong>
+                    <p class="@(string.IsNullOrEmpty(Model.BloodPressure) ? "text-muted" : "fw-bold")">
+                        @(string.IsNullOrEmpty(Model.BloodPressure) ? "Not recorded" : Model.BloodPressure)
+                    </p>
+                </div>
+                <div class="col-md-3">
+                    <strong>Temperature:</strong>
+                    <p class="@(!Model.Temperature.HasValue ? "text-muted" : "fw-bold")">
+                        @(Model.Temperature.HasValue ? $"{Model.Temperature} °C" : "Not recorded")
+                    </p>
+                </div>
+                <div class="col-md-3">
+                    <strong>Blood Sugar:</strong>
+                    <p class="@(!Model.BloodSugar.HasValue ? "text-muted" : "fw-bold")">
+                        @(Model.BloodSugar.HasValue ? $"{Model.BloodSugar} mg/dL" : "Not recorded")
+                    </p>
+                </div>
+                <div class="col-md-3">
+                    <strong>Weight:</strong>
+                    <p class="@(!Model.Weight.HasValue ? "text-muted" : "fw-bold")">
+                        @(Model.Weight.HasValue ? $"{Model.Weight} kg" : "Not recorded")
+                    </p>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.MedicalNotes))
+            {
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <h5 class="text-primary border-bottom pb-2">
+                            <i class="fas fa-stethoscope"></i> Medical Notes
+                        </h5>
+                        <div class="bg-light p-3 rounded">
+                            @Model.MedicalNotes
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="row mt-3">
+                <div class="col-12">
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle"></i> Last updated:
+                        @Model.LastUpdateTime.ToString("MMMM dd, yyyy hh:mm tt")
+                        by @(string.IsNullOrEmpty(Model.LastUpdatedBy) ? "System" : Model.LastUpdatedBy)
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <a asp-action="Appointments" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+            <a asp-action="EditAppointment" asp-route-id="@Model.PatientId" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Edit Medical Details
+            </a>
+            <a asp-action="DownloadAppointmentPdf" asp-route-id="@Model.PatientId" class="btn btn-success">
+                <i class="fas fa-download"></i> Download Medical Report
+            </a>
+        </div>
+    </div>
+</div>

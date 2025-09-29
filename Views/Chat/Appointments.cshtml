@@ -1,0 +1,39 @@
+﻿@model IEnumerable<aitools.Models.ChatAppointment>
+
+@{
+    ViewData["Title"] = "Chat Appointments";
+}
+
+<h1>Chat Appointments</h1>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Mobile</th>
+            <th>Email</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Created</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.ChatId</td>
+                <td>@item.PatientName</td>
+                <td>@item.PatientAge</td>
+                <td>@item.MobileNumber</td>
+                <td>@item.Email</td>
+                <td>@item.AppointmentDate.ToString("MMM dd, yyyy")</td>
+                <td>@DateTime.Today.Add(item.AppointmentTime).ToString("hh:mm tt")</td>
+                <td>@item.CreatedAt.ToString("g")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-controller="Patient" asp-action="Index" class="btn btn-secondary">Back to Patient List</a>
